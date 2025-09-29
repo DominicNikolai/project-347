@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project 1</title>
+    <meta name="google" content="notranslate" />
+    <link rel="shortcut icon" href="assets/favicon.webp" type="image/x-icon" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="uzumakiCanvas"></canvas>
+
+    <script>
+      const canvas = document.getElementById('uzumakiCanvas');
+      const ctx = canvas.getContext('2d');
+
+      let width, height;
+      let particles = [];
+      let spirals = [];
+      let mouse = { x: 0, y: 0 };
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+      }
+
+      class Particle {
+        constructor(x, y) {
+          this.x = x;
+          this.y = y;
+          this.size = Math.random() * 2 + 1;
+          this.speedX = Math.random() * 3 - 1.5;
+          this.speedY = Math.random() * 3 - 1.5;
+        }
+
+        update() {
+          this.x += this.speedX;
+          this.y += this.speedY;
+
+          if (this.size > 0.1) this.size -= 0.01;
+        }
+
+        draw() {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      class Spiral {
+        constructor(x, y) {
+          this.x = x;
+          this.y = y;
+          this.size = 0;
+          this.angle = 0;
+          this.growth = 0.2;
+        }
+
+        update() {
+          this.size += this.growth;
+          this.angle += 0.1;
+
+          if (this.size > 100) {
+            this.size = 0;
+          }
+        }
+
+        draw() {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let i = 0; i < 200; i++) {
+            const x =
+              this.x + this.size * Math.cos(this.angle + i * 0.1) * (i * 0.005);
+            const y =
+              this.y + this.size * Math.sin(this.angle + i * 0.1) * (i * 0.005);
+            ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      function createParticles(x, y, amount) {
+        for (let i = 0; i < amount; i++) {
+          particles.push(new Particle(x, y));
+        }
+      }
+
+      function handleParticles() {
+        for (let i = particles.length - 1; i >= 0; i--) {
+          particles[i].update();
+          particles[i].draw();
+
+          if (particles[i].size <= 0.1) {
+            particles.splice(i, 1);
+          }
+        }
+      }
+
+      function handleSpirals() {
+        for (let spiral of spirals) {
+          spiral.update();
+          spiral.draw();
+        }
+      }
+
+      function animate() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+        ctx.fillRect(0, 0, width, height);
+
+        handleParticles();
+        handleSpirals();
+
+        requestAnimationFrame(animate);
+      }
+
+      canvas.addEventListener('mousemove', event => {
+        mouse.x = event.x;
+        mouse.y = event.y;
+
+        createParticles(mouse.x, mouse.y, 5);
+
+        if (Math.random() < 0.1) {
+          spirals.push(new Spiral(mouse.x, mouse.y));
+        }
+      });
+
+      window.addEventListener('resize', resize);
+
+      resize();
+      animate();
+    </script>
+  </body>
+</html>
